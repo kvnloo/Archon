@@ -146,6 +146,9 @@ ENV HOME=/home/appuser
 # and names the image update instead. Only a label: the home is chosen by ARCHON_DOCKER.
 ENV ARCHON_INSTALL_KIND=docker
 
+# Puts the Archon home at /.archon, where the volume is documented, also without a compose file.
+ENV ARCHON_DOCKER=true
+
 # Without login the server defaults to loopback; a container must listen on its own interface
 # to be reached through a published port or a proxy container. The compose port mapping
 # decides what the host exposes.

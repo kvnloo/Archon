@@ -14,12 +14,15 @@ fail() {
   exit 1
 }
 
-docker run -d --name "$name" -e ARCHON_DOCKER=true -e PORT=3000 -e ARCHON_TELEMETRY_DISABLED=1 "$image" >/dev/null
+docker run -d --name "$name" -e PORT=3000 -e ARCHON_TELEMETRY_DISABLED=1 "$image" >/dev/null
 for _ in $(seq 60); do
   docker exec "$name" curl -sf http://localhost:3000/api/health >/dev/null && break
   sleep 1
 done
 docker exec "$name" curl -sf http://localhost:3000/api/health >/dev/null || fail "the server did not start"
+# The image alone marks itself as Docker: with no compose file, its data is on the /.archon volume.
+docker exec "$name" curl -sf http://localhost:3000/api/health | jq -e '.is_docker == true' >/dev/null ||
+  fail "a plain docker run does not read as Docker"
 
 # `docker exec` sets no USER, which the CLI reads to know who starts the run.
 in_app() { docker exec -u appuser -e USER=appuser "$name" "$@"; }
